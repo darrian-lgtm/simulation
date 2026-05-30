@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jazz Forum Arts — Club Profit Simulator</title>
+<style>
+:root{
+  --bg:#f4f5fb; --card:#ffffff; --ink:#1e2230; --muted:#7b8194; --line:#eceef5;
+  --field:#f1f2f9; --accent:#3b5bfd; --accent-soft:#eef0ff; --accent-ink:#2c43d6;
+  --green:#10b981; --green-soft:#e8faf2; --amber:#f59e0b; --amber-soft:#fef6e7;
+  --red:#ef4444; --red-soft:#fdecec; --shadow:0 1px 3px rgba(20,24,45,.06),0 6px 24px rgba(20,24,45,.05);
+  --radius:16px; --mono:"SFMono-Regular",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:15px; line-height:1.45; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1320px;margin:0 auto;padding:22px 22px 80px}
+h1,h2,h3,h4{margin:0;font-weight:700}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
+a{color:var(--accent)}
+
+/* Header */
+.appbar{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.logo{width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,#3b5bfd,#5b3bfd);display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;box-shadow:var(--shadow)}
+.appbar .title h1{font-size:22px;letter-spacing:-.3px}
+.appbar .title p{margin:2px 0 0;color:var(--muted);font-size:13px}
+
+/* Tabs */
+.tabs{display:flex;gap:6px;background:var(--card);padding:6px;border-radius:14px;box-shadow:var(--shadow);margin-bottom:18px;flex-wrap:wrap}
+.tab{border:0;background:transparent;color:var(--muted);font-weight:600;font-size:14px;padding:10px 16px;border-radius:10px;transition:.15s}
+.tab:hover{color:var(--ink)}
+.tab.active{background:var(--accent);color:#fff}
+
+/* Offer status bar */
+.statusbar{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:12px 16px;box-shadow:var(--shadow);margin-bottom:18px;flex-wrap:wrap}
+.statusbar .dot{width:9px;height:9px;border-radius:50%;background:#c3c8da}
+.statusbar.dirty .dot{background:var(--amber)}
+.statusbar .name{font-weight:700}
+.statusbar .sub{color:var(--muted);font-size:13px}
+.statusbar .spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:13px;padding:9px 14px;border-radius:10px;transition:.15s}
+.btn:hover{border-color:#cdd2e4;background:#fafbff}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-ink)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--accent)}
+.btn.sm{padding:6px 10px;font-size:12px}
+.btn.danger{color:var(--red);border-color:#f3d0d0}
+
+/* Layout grid */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+.col{display:flex;flex-direction:column;gap:18px}
+
+/* Card */
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.card.accentbar{border-left:4px solid var(--accent)}
+.card h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.card h3 .right{font-weight:700;color:var(--ink);text-transform:none;letter-spacing:0;font-size:14px}
+
+/* Collapsible */
+.collapse>.chead{display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.collapse>.chead .meta{font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;font-size:13px;display:flex;align-items:center;gap:8px}
+.collapse>.cbody{margin-top:16px}
+.collapse.closed>.cbody{display:none}
+.chev{transition:.2s;color:#aab}
+.collapse.closed .chev{transform:rotate(-90deg)}
+
+/* Fields */
+.field{margin-bottom:14px}
+.field>label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.inp,select.inp,textarea.inp{width:100%;border:1px solid transparent;background:var(--field);border-radius:10px;padding:11px 12px;outline:none;transition:.15s}
+.inp:focus,select.inp:focus,textarea.inp:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px var(--accent-soft)}
+textarea.inp{resize:vertical;min-height:62px}
+.row{display:flex;gap:12px}
+.row>*{flex:1}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.inline{display:flex;align-items:center;gap:8px}
+.check{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;cursor:pointer;user-select:none}
+.check input{width:17px;height:17px;accent-color:var(--accent)}
+.daybox{display:flex;gap:8px}
+.daybox label{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:9px;text-align:center;font-weight:700;font-size:13px;cursor:pointer;color:var(--muted)}
+.daybox label.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.daybox label input{display:none}
+.muted{color:var(--muted)}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.suffixed{position:relative}
+.suffixed .sfx{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none}
+
+/* Tooltip */
+.tip{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:#d9dcec;color:#fff;font-size:10px;font-weight:700;cursor:help;margin-left:5px;position:relative}
+.tip:hover::after{content:attr(data-tip);position:absolute;left:50%;bottom:140%;transform:translateX(-50%);background:#1e2230;color:#fff;padding:8px 10px;border-radius:8px;font-size:11.5px;font-weight:500;width:220px;line-height:1.4;z-index:50;box-shadow:var(--shadow);text-transform:none;letter-spacing:0}
+.tip:hover::before{content:"";position:absolute;left:50%;bottom:140%;transform:translateX(-50%) translateY(99%);border:6px solid transparent;border-top-color:#1e2230;z-index:50}
+
+/* Deal selector */
+.dealgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.dealopt{border:1.5px solid var(--line);border-radius:12px;padding:13px;cursor:pointer;transition:.15s}
+.dealopt:hover{border-color:#cdd2e4}
+.dealopt.on{border-color:var(--accent);background:var(--accent-soft)}
+.dealopt b{display:block;font-size:14px}
+.dealopt span{font-size:12px;color:var(--muted)}
+
+/* Slider */
+.slider{width:100%;accent-color:var(--accent)}
+.bigpct{text-align:center;font-size:26px;font-weight:800;color:var(--accent)}
+
+/* Calc / readout box */
+.readout{background:var(--field);border-radius:12px;padding:16px;margin-top:6px}
+.lineitem{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(0,0,0,.045);font-size:14px}
+.lineitem:last-child{border-bottom:0}
+.lineitem .v{font-variant-numeric:tabular-nums;font-weight:600;font-family:var(--mono)}
+.lineitem.total{border-top:2px solid var(--accent);border-bottom:0;margin-top:4px;padding-top:12px;font-weight:800}
+.lineitem.total .v{font-weight:800;font-size:16px}
+.pos{color:var(--green)} .neg{color:var(--red)}
+.note{background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:8px;padding:11px 13px;font-size:13.5px;margin-top:12px}
+
+/* mini stat cards */
+.minis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+.mini{border-radius:12px;padding:14px;text-align:center;background:var(--field)}
+.mini.g{background:var(--green-soft)} .mini.a{background:var(--amber-soft)} .mini.r{background:var(--red-soft)}
+.mini .big{font-size:22px;font-weight:800}
+.mini.g .big{color:var(--green)} .mini.a .big{color:#b9770a} .mini.r .big{color:var(--red)}
+.mini .lab{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+/* dynamic list rows */
+.lrow{display:grid;gap:8px;align-items:center;margin-bottom:8px}
+.lrow .x{border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1;padding:4px}
+.lrow .x:hover{color:var(--red)}
+.addline{width:100%;border:1.5px dashed #c4cae0;background:transparent;color:var(--accent);border-radius:10px;padding:10px;font-weight:600;margin-top:4px}
+.addline:hover{background:var(--accent-soft)}
+
+/* dashboard summary cards */
+.dashgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:900px){.dashgrid{grid-template-columns:repeat(2,1fr)}}
+.dcard{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:16px}
+.dcard .lab{font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.dcard .val{font-size:23px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums}
+.dcard .sub{font-size:12px;color:var(--muted);margin-top:3px}
+.dcard.hero{grid-column:span 2;background:linear-gradient(135deg,#2c3550,#1e2230);color:#fff}
+.dcard.hero .lab{color:#aab2cf} .dcard.hero .val{font-size:30px}
+.dcard.hero .sub{color:#aab2cf}
+.dcard.good{border-top:3px solid var(--green)} .dcard.warn{border-top:3px solid var(--amber)} .dcard.bad{border-top:3px solid var(--red)}
+
+/* health weekend cards */
+.weekgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.weekcard{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:18px;border-top:4px solid var(--line)}
+.weekcard.g{border-top-color:var(--green)} .weekcard.a{border-top-color:var(--amber)} .weekcard.r{border-top-color:var(--red)}
+.weekcard .wh{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px}
+.weekcard .wh .date{font-weight:800;font-size:15px}
+.weekcard .wh .net{font-weight:800;font-size:18px}
+.weekcard .artist{color:var(--muted);font-size:13px;margin-bottom:12px}
+.weekcard .wstats{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;font-size:13px}
+.weekcard .wstats .k{color:var(--muted)} .weekcard .wstats .vv{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:700}
+.badge.g{background:var(--green-soft);color:var(--green)} .badge.a{background:var(--amber-soft);color:#b9770a} .badge.r{background:var(--red-soft);color:var(--red)}
+.wbadges{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
+
+/* comparison table */
+table.cmp{width:100%;border-collapse:collapse;font-size:13.5px}
+table.cmp th,table.cmp td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line)}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left}
+table.cmp th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+table.cmp td{font-variant-numeric:tabular-nums}
+table.cmp .vfoot td{font-weight:800;border-top:2px solid var(--ink);border-bottom:0}
+
+/* scenario buttons */
+.scenbtns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.scenbtn{flex:1;min-width:120px;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--card);text-align:center;font-weight:700}
+.scenbtn:hover{border-color:var(--accent)}
+.scenbtn small{display:block;font-weight:500;color:var(--muted);font-size:11.5px;margin-top:3px}
+
+/* library list */
+.libitem{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+.libitem .li-main{flex:1}
+.libitem .li-main b{font-size:15px}
+.libitem .li-main .li-sub{color:var(--muted);font-size:12.5px}
+.libitem .li-net{font-weight:800;font-variant-numeric:tabular-nums;margin-right:6px}
+
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(20,24,45,.5);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal-bg.open{display:flex}
+.modal{background:var(--card);border-radius:16px;max-width:680px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal .mhead{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card)}
+.modal .mhead h3{font-size:16px}
+.modal .mbody{padding:20px}
+.emailbox{width:100%;min-height:430px;border:1px solid var(--line);border-radius:10px;padding:14px;font-family:var(--mono);font-size:12.5px;line-height:1.55}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e2230;color:#fff;padding:12px 20px;border-radius:10px;font-weight:600;font-size:14px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:200}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+
+.hidden{display:none!important}
+.section-title{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:6px 0 2px}
+
+@media print{
+  .tabs,.statusbar,.appbar .right,.no-print{display:none!important}
+  body{background:#fff}
+  .card{box-shadow:none;border:1px solid #e3e6f0;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== HEADER ===== -->
+  <div class="appbar">
+    <div class="logo">&#9835;</div>
+    <div class="title">
+      <h1>Jazz Forum Arts — Club Profit Simulator</h1>
+      <p>Jazz Forum &middot; 90 Seats &middot; Tarrytown, NY</p>
+    </div>
+  </div>
+
+  <!-- ===== TABS ===== -->
+  <div class="tabs">
+    <button class="tab active" data-tab="calc">Offer Calculator</button>
+    <button class="tab" data-tab="health">Weekend Health</button>
+    <button class="tab" data-tab="library">Library &amp; Season</button>
+  </div>
+
+  <!-- ===== STATUS BAR ===== -->
+  <div class="statusbar" id="statusbar">
+    <span class="dot"></span>
+    <span class="name" id="offerName">New Offer</span>
+    <span class="sub" id="offerStatus">(not saved)</span>
+    <span class="spacer"></span>
+    <button class="btn primary" id="btnSave">Save</button>
+    <button class="btn" id="btnSaveNew">Save As New</button>
+    <button class="btn" id="btnEmail">Email Offer</button>
+    <button class="btn" id="btnExport">Export &#9662;</button>
+    <button class="btn" id="btnNew">New Offer</button>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- TAB: OFFER CALCULATOR                                        -->
+  <!-- ============================================================ -->
+  <div id="tab-calc">
+
+    <!-- Section 1: Offer details (full width) -->
+    <div class="card" style="margin-bottom:18px">
+      <h3>1 &middot; Offer Details</h3>
+      <div class="row3">
+        <div class="field"><label>Artist / Band</label><input class="inp" id="f_artist" placeholder="e.g. Champian Fulton Trio"></div>
+        <div class="field"><label>Agent</label><input class="inp" id="f_agent" placeholder="Optional"></div>
+        <div class="field"><label>Date(s)</label><input class="inp" id="f_dates" placeholder="e.g. Mar 21-22, 2026"></div>
+      </div>
+      <div class="row3" style="align-items:end">
+        <div class="field">
+          <label>Weekend days</label>
+          <div class="daybox" id="dayBox">
+            <label class="on"><input type="checkbox" id="f_fri" checked>Fri</label>
+            <label class="on"><input type="checkbox" id="f_sat" checked>Sat</label>
+            <label class="on"><input type="checkbox" id="f_sun" checked>Sun</label>
+          </div>
+        </div>
+        <div class="field"><label>Seats per set</label><input class="inp" id="f_seats" type="number" value="90"></div>
+        <div class="field"><label>Set length (min)</label><input class="inp" id="f_setlen" type="number" value="70"></div>
+      </div>
+      <div class="section-title">Sets per day</div>
+      <div class="row3" style="margin-top:6px">
+        <div class="field" style="margin-bottom:8px"><label>Friday</label><select class="inp" id="f_setsFri"><option>1</option><option selected>2</option><option>3</option></select></div>
+        <div class="field" style="margin-bottom:8px"><label>Saturday</label><select class="inp" id="f_setsSat"><option>1</option><option selected>2</option><option>3</option></select></div>
+        <div class="field" style="margin-bottom:8px"><label>Sunday</label><select class="inp" id="f_setsSun"><option>1</option><option selected>2</option><option>3</option></select></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label>Set 1</label><input class="inp" id="f_set1" value="7:00 PM"></div>
+        <div class="field"><label>Set 2</label><input class="inp" id="f_set2" value="9:30 PM"></div>
+        <div class="field"><label>Doors</label><input class="inp" id="f_doors" value="5:50 PM"></div>
+      </div>
+      <label class="check" style="margin:4px 0 12px"><input type="checkbox" id="f_difftimes"> Different times per day (Sunday matinee 4:00 / 6:00)</label>
+      <div id="difftimesPanel" class="hidden">
+        <table class="cmp" style="margin-bottom:12px">
+          <tr><th>Day</th><th>Set 1</th><th>Set 2</th><th>Doors</th></tr>
+          <tr><td>Friday</td><td><input class="inp" id="dt_fri1" value="7:00 PM"></td><td><input class="inp" id="dt_fri2" value="9:30 PM"></td><td><input class="inp" id="dt_friD" value="5:50 PM"></td></tr>
+          <tr><td>Saturday</td><td><input class="inp" id="dt_sat1" value="7:00 PM"></td><td><input class="inp" id="dt_sat2" value="9:30 PM"></td><td><input class="inp" id="dt_satD" value="5:50 PM"></td></tr>
+          <tr><td>Sunday</td><td><input class="inp" id="dt_sun1" value="4:00 PM"></td><td><input class="inp" id="dt_sun2" value="6:00 PM"></td><td><input class="inp" id="dt_sunD" value="3:30 PM"></td></tr>
+        </table>
+      </div>
+      <div class="field" style="margin-bottom:0"><label>Notes</label><textarea class="inp" id="f_notes" placeholder="Internal notes about this offer..."></textarea></div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT COLUMN -->
+      <div class="col">
+
+        <!-- Section 2: Ticket pricing -->
+        <div class="card">
+          <h3>2 &middot; Ticket Pricing</h3>
+          <div class="field">
+            <label>Price per ticket
+              <span class="tip" data-tip="Standard face-value price for a single set/seat. Use tiered pricing for special events or per-day pricing.">?</span>
+            </label>
+            <div class="suffixed"><input class="inp" id="f_price" type="number" value="45"><span class="sfx">USD</span></div>
+          </div>
+          <label class="check" style="margin-bottom:10px"><input type="checkbox" id="f_tiered"> Tiered / special-event pricing (price by day)</label>
+          <div id="tierPanel" class="hidden row3" style="margin-bottom:6px">
+            <div class="field"><label>Fri price</label><input class="inp" id="f_priceFri" type="number" value="45"></div>
+            <div class="field"><label>Sat price</label><input class="inp" id="f_priceSat" type="number" value="45"></div>
+            <div class="field"><label>Sun price</label><input class="inp" id="f_priceSun" type="number" value="45"></div>
+          </div>
+          <div class="field" style="margin-bottom:6px">
+            <label>Projected attendance
+              <span class="tip" data-tip="Share of total available seats you expect to sell across all sets this weekend. 85% is a healthy strong-but-not-sold-out estimate.">?</span>
+            </label>
+            <input class="slider" id="f_attendance" type="range" min="0" max="100" value="85">
+            <div class="bigpct"><span id="attPctLbl">85</span>%</div>
+            <div class="hint" id="attSeatsLbl" style="text-align:center"></div>
+          </div>
+          <div class="readout" id="ticketReadout"></div>
+        </div>
+
+        <!-- Section 3: Comp tickets -->
+        <div class="card collapse closed" id="card-comps">
+          <div class="chead"><span>3 &middot; Comp Tickets</span><span class="meta"><span id="compMeta">0 comps</span><span class="chev">&#9662;</span></span></div>
+          <div class="cbody">
+            <div id="compList"></div>
+            <button class="addline" data-add="comp">+ Add comp category</button>
+            <div class="readout" id="compReadout" style="margin-top:14px"></div>
+          </div>
+        </div>
+
+        <!-- Section 4: Deal structure -->
+        <div class="card">
+          <h3>4 &middot; Deal Structure</h3>
+          <div class="dealgrid" id="dealGrid">
+            <div class="dealopt" data-deal="flat"><b>Flat Guarantee</b><span>Fixed fee</span></div>
+            <div class="dealopt on" data-deal="vs"><b>VS Deal</b><span>Guarantee vs %</span></div>
+            <div class="dealopt" data-deal="door"><b>Door Split</b><span>Straight % of revenue</span></div>
+            <div class="dealopt" data-deal="plus"><b>Plus Deal</b><span>Guarantee + % over break</span></div>
+          </div>
+          <div class="row">
+            <div class="field" id="wrapGuarantee">
+              <label>Guarantee
+                <span class="tip" data-tip="The fixed minimum fee paid to the artist regardless of ticket sales.">?</span>
+              </label>
+              <div class="suffixed"><input class="inp" id="f_guarantee" type="number" value="2000"><span class="sfx">USD</span></div>
+            </div>
+            <div class="field" id="wrapPct">
+              <label>Artist % of <span id="basisWord">gross</span></label>
+              <input class="slider" id="f_artistpct" type="range" min="0" max="100" value="70">
+              <div class="bigpct" style="font-size:20px"><span id="pctLbl">70</span>%</div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field" id="wrapBasis">
+              <label>Percentage basis
+                <span class="tip" data-tip="What the artist % applies to. Gross = all ticket sales. Net of comps = paid tickets only. Net after costs = ticket revenue minus selected venue costs.">?</span>
+              </label>
+              <select class="inp" id="f_basis">
+                <option value="gross">Gross ticket revenue</option>
+                <option value="netcomps">Net tickets (after comps)</option>
+                <option value="netcosts">Net after venue costs</option>
+              </select>
+            </div>
+            <div class="field hidden" id="wrapBreak">
+              <label>Break point
+                <span class="tip" data-tip="Plus deal: the artist gets their guarantee, then a % of every dollar above this break point.">?</span>
+              </label>
+              <div class="suffixed"><input class="inp" id="f_breakpoint" type="number" value="6000"><span class="sfx">USD</span></div>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:0"><label>Deal notes</label><input class="inp" id="f_dealnotes" placeholder="e.g. payable night of, plus hotel"></div>
+          <div class="note" id="dealNote"></div>
+          <div class="minis" id="dealMinis"></div>
+        </div>
+
+        <!-- Section 5: F&B simulator -->
+        <div class="card accentbar">
+          <h3>5 &middot; Food &amp; Beverage Simulator
+            <span class="tip" data-tip="F&B is the biggest profit lever at the club. Model expected spend per attendee and food cost to see how much margin the kitchen + bar contribute.">?</span>
+          </h3>
+          <div class="field">
+            <label>F&amp;B estimate source</label>
+            <select class="inp" id="f_fnbmode">
+              <option value="manual">Manual estimate</option>
+              <option value="historical">Historical average (recent weekends)</option>
+              <option value="scenario">Sales scenario</option>
+            </select>
+          </div>
+          <div class="field hidden" id="wrapFnbScen">
+            <label>Scenario</label>
+            <select class="inp" id="f_fnbscen">
+              <option value="cons">Conservative</option>
+              <option value="avg" selected>Average</option>
+              <option value="strong">Strong sales</option>
+            </select>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label>F&amp;B per attendee
+                <span class="tip" data-tip="Average food + bar spend per person in the room (paid + comp). Historical weekends run roughly $35-$65 per head.">?</span>
+              </label>
+              <div class="suffixed"><input class="inp" id="f_fnbper" type="number" value="48"><span class="sfx">/head</span></div>
+            </div>
+            <div class="field">
+              <label>Food cost %
+                <span class="tip" data-tip="Cost of goods (food + bar inputs) as a share of F&B revenue. Club default is 33%.">?</span>
+              </label>
+              <div class="suffixed"><input class="inp" id="f_foodcostpct" type="number" value="33"><span class="sfx">%</span></div>
+            </div>
+          </div>
+          <div class="hint" id="fnbModeHint"></div>
+          <div class="readout" id="fnbReadout" style="margin-top:12px"></div>
+        </div>
+
+      </div><!-- /left col -->
+
+      <!-- RIGHT COLUMN -->
+      <div class="col">
+
+        <!-- Section 7: Staffing (placed high — drives labor) -->
+        <div class="card collapse" id="card-staff">
+          <div class="chead"><span>7 &middot; Staffing Costs</span><span class="meta"><span id="staffMeta"></span><span class="chev">&#9662;</span></span></div>
+          <div class="cbody">
+            <div class="hint" style="margin-bottom:8px">Hours are for the whole weekend. Hourly labor + chef = staff cost used in labor %.</div>
+            <div id="staffList"></div>
+            <button class="addline" data-add="staff">+ Add staff role</button>
+            <div class="row" style="margin-top:12px">
+              <div class="field"><label>Chef (weekend)
+                <span class="tip" data-tip="Flat chef cost for the weekend. Club default is $1,635.">?</span></label>
+                <div class="suffixed"><input class="inp" id="s_chef" type="number" value="1635"><span class="sfx">USD</span></div>
+              </div>
+              <div class="field"><label>Labor basis
+                <span class="tip" data-tip="Labor % can be measured against F&B revenue (kitchen/bar productivity) or total revenue. The Health Tracker uses (hourly labor + chef) / F&B.">?</span></label>
+                <select class="inp" id="s_laborbasis"><option value="fnb">% of F&amp;B revenue</option><option value="total">% of total revenue</option></select>
+              </div>
+            </div>
+            <label class="check" style="margin-bottom:8px"><input type="checkbox" id="s_override"> Enter actual hourly labor from POS (override)</label>
+            <div class="field hidden" id="wrapLaborOverride" style="margin-bottom:0">
+              <label>Actual hourly labor (weekend)</label>
+              <div class="suffixed"><input class="inp" id="s_laboramount" type="number" value="2600"><span class="sfx">USD</span></div>
+            </div>
+            <div class="readout" id="staffReadout" style="margin-top:12px"></div>
+          </div>
+        </div>
+
+        <!-- Section 6: Club costs -->
+        <div class="card collapse" id="card-costs">
+          <div class="chead"><span>6 &middot; Club Costs</span><span class="meta"><span id="costsMeta"></span><span class="chev">&#9662;</span></span></div>
+          <div class="cbody">
+            <div class="field">
+              <label>Sound / Tech (weekend)
+                <span class="tip" data-tip="Audio engineer + tech for the weekend. Club default is $600.">?</span>
+              </label>
+              <div class="suffixed"><input class="inp" id="f_sound" type="number" value="600"><span class="sfx">USD</span></div>
+            </div>
+            <div class="section-title">Other expenses</div>
+            <div id="costList" style="margin-top:8px"></div>
+            <button class="addline" data-add="cost">+ Add expense line</button>
+            <div class="readout" id="costsReadout" style="margin-top:14px"></div>
+          </div>
+        </div>
+
+        <!-- Section 8: Sponsors & grants -->
+        <div class="card collapse closed" id="card-sponsor">
+          <div class="chead"><span>8 &middot; Sponsors &amp; Grants</span><span class="meta"><span id="sponsorMeta">None</span><span class="chev">&#9662;</span></span></div>
+          <div class="cbody">
+            <div id="sponsorList"></div>
+            <button class="addline" data-add="sponsor">+ Add sponsor / grant</button>
+            <div class="readout" id="sponsorReadout" style="margin-top:14px"></div>
+          </div>
+        </div>
+
+        <!-- Section 9: Merch -->
+        <div class="card collapse closed" id="card-merch">
+          <div class="chead"><span>9 &middot; Merch</span><span class="meta"><span id="merchMeta">25% commission</span><span class="chev">&#9662;</span></span></div>
+          <div class="cbody">
+            <label class="check" style="margin-bottom:10px"><input type="checkbox" id="m_sold" checked> Merch sold at venue</label>
+            <div class="field"><label>JFA commission %</label><div class="suffixed"><input class="inp" id="m_commission" type="number" value="25"><span class="sfx">%</span></div></div>
+            <div class="section-title">Items</div>
+            <div id="merchList" style="margin-top:8px"></div>
+            <button class="addline" data-add="merch">+ Add merch item</button>
+            <div class="readout" id="merchReadout" style="margin-top:14px"></div>
+          </div>
+        </div>
+
+        <!-- Section 10: Backline & hospitality -->
+        <div class="card collapse closed" id="card-backline">
+          <div class="chead"><span>10 &middot; Backline &amp; Hospitality</span><span class="meta"><span id="backlineMeta">Backline only</span><span class="chev">&#9662;</span></span></div>
+          <div class="cbody" id="backlineBody"></div>
+        </div>
+
+        <!-- Section 11: Exclusivity -->
+        <div class="card collapse closed" id="card-excl">
+          <div class="chead"><span>11 &middot; Exclusivity Clause</span><span class="meta"><span id="exclMeta">Off</span><span class="chev">&#9662;</span></span></div>
+          <div class="cbody">
+            <label class="check" style="margin-bottom:12px"><input type="checkbox" id="x_enabled"> Radius clause enabled</label>
+            <div class="row3">
+              <div class="field"><label>Days before/after</label><input class="inp" id="x_days" type="number" value="30"></div>
+              <div class="field"><label>Miles</label><input class="inp" id="x_miles" type="number" value="50"></div>
+              <div class="field"><label>&nbsp;</label></div>
+            </div>
+            <div class="field" style="margin-bottom:0"><label>Excluded venues</label><textarea class="inp" id="x_venues">Dizzy's Club / Jazz at Lincoln Center</textarea></div>
+          </div>
+        </div>
+
+      </div><!-- /right col -->
+    </div><!-- /grid -->
+
+    <!-- Section 12: Dashboard -->
+    <div style="margin-top:22px">
+      <div class="section-title" style="font-size:14px;margin-bottom:12px">12 &middot; Revenue Projection Dashboard</div>
+      <div class="dashgrid" id="dashGrid"></div>
+    </div>
+
+    <!-- Section 15: Scenario modeling -->
+    <div class="card" style="margin-top:18px">
+      <h3>15 &middot; Scenario Modeling</h3>
+      <div class="scenbtns">
+        <button class="scenbtn" data-scen="cons">Conservative<small>65% attd &middot; lighter F&amp;B</small></button>
+        <button class="scenbtn" data-scen="exp">Expected<small>85% attd &middot; base F&amp;B</small></button>
+        <button class="scenbtn" data-scen="opt">Optimistic<small>95% attd &middot; strong F&amp;B</small></button>
+      </div>
+      <div class="hint" style="margin-bottom:10px">Live comparison below recomputes all three from your current inputs. Click a button to apply that scenario to the form.</div>
+      <table class="cmp" id="scenTable"></table>
+    </div>
+
+    <!-- Section 13: Post-show actuals -->
+    <div class="card collapse closed" style="margin-top:18px" id="card-actuals">
+      <div class="chead"><span>13 &middot; Post-Show Actuals</span><span class="meta"><span id="actualsMeta">Not entered</span><span class="chev">&#9662;</span></span></div>
+      <div class="cbody">
+        <div class="row3">
+          <div class="field"><label>Actual tickets sold</label><input class="inp" id="ac_tickets" type="number" placeholder="0"></div>
+          <div class="field"><label>Actual ticket revenue</label><input class="inp" id="ac_ticketrev" type="number" placeholder="0"></div>
+          <div class="field"><label>Actual F&amp;B revenue</label><input class="inp" id="ac_fnb" type="number" placeholder="0"></div>
+          <div class="field"><label>Actual food cost</label><input class="inp" id="ac_foodcost" type="number" placeholder="0"></div>
+          <div class="field"><label>Actual hourly labor</label><input class="inp" id="ac_labor" type="number" placeholder="0"></div>
+          <div class="field"><label>Actual chef</label><input class="inp" id="ac_chef" type="number" placeholder="1635"></div>
+          <div class="field"><label>Actual sound</label><input class="inp" id="ac_sound" type="number" placeholder="600"></div>
+          <div class="field"><label>Actual artist payment</label><input class="inp" id="ac_artist" type="number" placeholder="0"></div>
+          <div class="field"><label>Actual merch sold</label><input class="inp" id="ac_merch" type="number" placeholder="0"></div>
+          <div class="field"><label>Actual other expenses</label><input class="inp" id="ac_other" type="number" placeholder="0"></div>
+        </div>
+        <div class="row no-print" style="margin-top:4px">
+          <button class="btn sm" id="btnImportTix">Import / paste ticket data</button>
+          <button class="btn sm" id="btnImportMerch">Import / paste merch data</button>
+          <button class="btn sm" id="btnSaveWeekend">Save as completed weekend</button>
+        </div>
+        <div class="readout" id="actualsReadout" style="margin-top:14px"></div>
+      </div>
+    </div>
+
+  </div><!-- /tab-calc -->
+
+  <!-- ============================================================ -->
+  <!-- TAB: WEEKEND HEALTH                                          -->
+  <!-- ============================================================ -->
+  <div id="tab-health" class="hidden">
+    <div class="card" style="margin-bottom:18px">
+      <h3>Weekend Health — Settings</h3>
+      <div class="row3">
+        <div class="field"><label>Weekends shown</label><input class="inp" id="h_count" type="number" value="6"></div>
+        <div class="field"><label>Food cost % (default)</label><input class="inp" id="h_foodpct" type="number" value="33"></div>
+        <div class="field"><label>Sound / weekend</label><input class="inp" id="h_sound" type="number" value="600"></div>
+        <div class="field"><label>Chef / weekend</label><input class="inp" id="h_chef" type="number" value="1635"></div>
+        <div class="field"><label>Margin target %
+          <span class="tip" data-tip="Green at/above target, yellow within 5 points below, red more than 5 points below.">?</span></label>
+          <input class="inp" id="h_margintarget" type="number" value="35"></div>
+        <div class="field"><label>Labor target %
+          <span class="tip" data-tip="Labor (hourly + chef) as a % of F&B. Green at/below target.">?</span></label>
+          <input class="inp" id="h_labortarget" type="number" value="25"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px">
+      <h3>Current Offer vs Recent Average</h3>
+      <div id="healthCompare"></div>
+    </div>
+
+    <div class="section-title" style="font-size:14px;margin:0 0 12px 2px">Completed Weekends</div>
+    <div class="weekgrid" id="weekGrid"></div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- TAB: LIBRARY & SEASON                                        -->
+  <!-- ============================================================ -->
+  <div id="tab-library" class="hidden">
+    <div class="card" style="margin-bottom:18px">
+      <h3>Offer Library <span class="right" id="libCount"></span></h3>
+      <div id="libList"></div>
+    </div>
+    <div class="card">
+      <h3>Season View — Projected Totals</h3>
+      <div id="seasonView"></div>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<!-- Modals -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <div class="mhead"><h3 id="modalTitle">Title</h3><button class="btn ghost" id="modalClose">Close</button></div>
+    <div class="mbody" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   Jazz Forum Arts — Club Profit Simulator
+   Single-file app. Vanilla JS + localStorage.
+   ============================================================ */
+"use strict";
+
+/* ---------- helpers ---------- */
+const $  = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
+const round = n => Math.round(n);
+const money = n => (n<0?'-$':'$') + Math.abs(round(n)).toLocaleString();
+const moneyc = n => '$' + (Math.round(n*100)/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct1 = n => (isFinite(n)? (Math.round(n*10)/10):0) + '%';
+const numv = id => { const el=$('#'+id); if(!el) return 0; const v=parseFloat(el.value); return isNaN(v)?0:v; };
+const val  = id => { const el=$('#'+id); return el?el.value:''; };
+const chk  = id => { const el=$('#'+id); return !!(el&&el.checked); };
+const setV = (id,v)=>{ const el=$('#'+id); if(el){ if(el.type==='checkbox') el.checked=!!v; else el.value=v; } };
+const uid  = ()=> Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2200); }
+function openModal(title,html){ $('#modalTitle').textContent=title; $('#modalBody').innerHTML=html; $('#modalBg').classList.add('open'); }
+function closeModal(){ $('#modalBg').classList.remove('open'); }
+
+/* ---------- dynamic-list data ---------- */
+let D = {
+  comps:   [ {name:'Board / Donors',qty:6}, {name:'Press',qty:2}, {name:'Artist Guest List',qty:4} ],
+  staff:   [ {role:'FOH server',count:3,rate:18,hours:18},
+             {role:'Bartender',count:1,rate:20,hours:18},
+             {role:'Door / box office',count:1,rate:17,hours:14},
+             {role:'Back of house',count:2,rate:17,hours:18} ],
+  costs:   [ {name:'Hospitality',amount:150,scope:'weekend',notes:''},
+             {name:'Marketing',amount:200,scope:'weekend',notes:''} ],
+  sponsors:[],
+  merch:   [ {name:'CD / Vinyl',price:20,qty:8,actual:0}, {name:'T-shirt',price:30,qty:4,actual:0} ]
+};
+
+const BACKLINE = [
+  {k:'piano',label:'Steinway B Piano',on:true},
+  {k:'bass',label:'Bass & Amp',on:true},
+  {k:'drums',label:'Drum Kit (Canopus)',on:true},
+  {k:'sound',label:'Sound System',on:true},
+  {k:'dinner',label:'Dinner',on:true},
+  {k:'green',label:'Green Room',on:true},
+  {k:'soundcheck',label:'Soundcheck',on:true},
+  {k:'parking',label:'Parking',on:false},
+  {k:'hotel',label:'Hotel',on:false},
+  {k:'transport',label:'Transportation',on:false}
+];
+let backlineState = {}; BACKLINE.forEach(b=>backlineState[b.k]=b.on);
+let hospExtra = {rooms:0,nights:0,rate:0,transport:'',hospnotes:'',backnotes:''};
+
+/* ---------- seeded completed weekends (from Weekend Health Tracker) ---------- */
+const SEED_WEEKENDS = [
+  {id:'w1',range:'May 22–24, 2026',artists:'Resident Quartet',tickets:10490,fnb:12507,foodcost:4127,artist:4925,labor:2615,chef:1635,sound:600,other:0,attendees:233},
+  {id:'w2',range:'May 15–17, 2026',artists:'Weekend Trio',  tickets:12493,fnb:9321, foodcost:3076,artist:7482,labor:2469,chef:1635,sound:600,other:0,attendees:278},
+  {id:'w3',range:'May 8–10, 2026', artists:'Hudson Sextet', tickets:11953,fnb:11339,foodcost:3742,artist:4765,labor:2967,chef:1635,sound:450,other:0,attendees:266},
+  {id:'w4',range:'May 1–3, 2026',  artists:'Riverside Quartet',tickets:12320,fnb:12768,foodcost:4213,artist:6415,labor:2443,chef:1635,sound:650,other:0,attendees:274},
+  {id:'w5',range:'Apr 24–26, 2026',artists:'Tarrytown Trio',tickets:14680,fnb:8276, foodcost:2731,artist:5500,labor:2630,chef:1635,sound:600,other:0,attendees:326},
+  {id:'w6',range:'Apr 17–19, 2026',artists:'Special Guest Band',tickets:9368,fnb:9866,foodcost:3256,artist:5200,labor:3400,chef:1635,sound:600,other:0,attendees:208}
+];
+
+/* ---------- localStorage ---------- */
+const LS_OFFERS='jfa_offers', LS_WEEKENDS='jfa_weekends', LS_CURRENT='jfa_current';
+function loadLS(k,def){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):def; }catch(e){ return def; } }
+function saveLS(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+function delLS(k){ try{ localStorage.removeItem(k); }catch(e){} }
+let offers   = loadLS(LS_OFFERS,[]);
+let weekends = loadLS(LS_WEEKENDS,null); if(!weekends){ weekends=SEED_WEEKENDS.slice(); saveLS(LS_WEEKENDS,weekends); }
+let currentOfferId=null, dirty=false;
+
+/* ============================================================
+   STATE  (gather / apply)
+   ============================================================ */
+function gatherState(){
+  const fields={};
+  $$('#tab-calc [id]').forEach(el=>{
+    if(el.matches('input,select,textarea')) fields[el.id] = (el.type==='checkbox')?el.checked:el.value;
+  });
+  fields.__deal = currentDeal;
+  return {
+    id: currentOfferId || uid(),
+    name: ($('#f_artist').value.trim() || 'Untitled offer'),
+    _deal: currentDeal,
+    fields,
+    D: JSON.parse(JSON.stringify(D)),
+    backline: Object.assign({},backlineState),
+    hosp: Object.assign({},hospExtra),
+    updated: Date.now()
+  };
+}
+function applyState(s){
+  if(!s) return;
+  Object.entries(s.fields||{}).forEach(([id,v])=>{ if(id!=='__deal') setV(id,v); });
+  if(s.D) D = JSON.parse(JSON.stringify(s.D));
+  if(s.backline) backlineState = Object.assign({},s.backline);
+  if(s.hosp) hospExtra = Object.assign({},s.hosp);
+  currentDeal = (s.fields && s.fields.__deal) || s._deal || 'vs';
+  currentOfferId = s.id || null;
+  $('#pctLbl').textContent=val('f_artistpct'); $('#attPctLbl').textContent=val('f_attendance');
+  renderDynamic(); renderBackline(); syncDayBoxes(); updateDealUI(); syncToggles(); recalcAll();
+}
+
+/* ============================================================
+   DYNAMIC LIST RENDERERS
+   ============================================================ */
+function renderDynamic(){ renderComps(); renderStaff(); renderCosts(); renderSponsors(); renderMerch(); }
+
+function renderComps(){
+  const wrap=$('#compList'); wrap.innerHTML='';
+  D.comps.forEach((c,i)=>{
+    const r=document.createElement('div'); r.className='lrow'; r.style.gridTemplateColumns='1fr 90px 28px';
+    r.innerHTML=`<input class="inp" data-d="comps" data-i="${i}" data-f="name" value="${esc(c.name)}" placeholder="Category">
+      <input class="inp" type="number" data-d="comps" data-i="${i}" data-f="qty" value="${c.qty}">
+      <button class="x" data-del="comps" data-i="${i}" title="Remove">&times;</button>`;
+    wrap.appendChild(r);
+  });
+}
+function renderStaff(){
+  const wrap=$('#staffList'); wrap.innerHTML='';
+  const head=document.createElement('div'); head.className='lrow'; head.style.gridTemplateColumns='1fr 56px 64px 60px 28px';
+  head.innerHTML=`<span class="hint">Role</span><span class="hint">#</span><span class="hint">$/hr</span><span class="hint">hrs</span><span></span>`;
+  wrap.appendChild(head);
+  D.staff.forEach((s,i)=>{
+    const r=document.createElement('div'); r.className='lrow'; r.style.gridTemplateColumns='1fr 56px 64px 60px 28px';
+    r.innerHTML=`<input class="inp" data-d="staff" data-i="${i}" data-f="role" value="${esc(s.role)}">
+      <input class="inp" type="number" data-d="staff" data-i="${i}" data-f="count" value="${s.count}">
+      <input class="inp" type="number" data-d="staff" data-i="${i}" data-f="rate" value="${s.rate}">
+      <input class="inp" type="number" data-d="staff" data-i="${i}" data-f="hours" value="${s.hours}">
+      <button class="x" data-del="staff" data-i="${i}">&times;</button>`;
+    wrap.appendChild(r);
+  });
+}
+function renderCosts(){
+  const wrap=$('#costList'); wrap.innerHTML='';
+  D.costs.forEach((c,i)=>{
+    const r=document.createElement('div'); r.className='lrow'; r.style.gridTemplateColumns='1fr 90px 110px 28px';
+    r.innerHTML=`<input class="inp" data-d="costs" data-i="${i}" data-f="name" value="${esc(c.name)}" placeholder="Expense">
+      <input class="inp" type="number" data-d="costs" data-i="${i}" data-f="amount" value="${c.amount}">
+      <select class="inp" data-d="costs" data-i="${i}" data-f="scope">
+        <option value="weekend"${c.scope==='weekend'?' selected':''}>/weekend</option>
+        <option value="night"${c.scope==='night'?' selected':''}>/night</option></select>
+      <button class="x" data-del="costs" data-i="${i}">&times;</button>`;
+    wrap.appendChild(r);
+  });
+  // quick-add presets
+  const presets=document.createElement('div'); presets.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px';
+  ['Backline rental','Hotel','Transportation','Piano tuning','Ticketing fees','Credit card fees'].forEach(p=>{
+    const b=document.createElement('button'); b.className='btn sm'; b.textContent='+ '+p; b.dataset.preset=p; presets.appendChild(b);
+  });
+  wrap.appendChild(presets);
+}
+function renderSponsors(){
+  const wrap=$('#sponsorList'); wrap.innerHTML='';
+  D.sponsors.forEach((s,i)=>{
+    const r=document.createElement('div'); r.className='lrow'; r.style.gridTemplateColumns='1fr 90px 1fr 28px';
+    r.innerHTML=`<input class="inp" data-d="sponsors" data-i="${i}" data-f="name" value="${esc(s.name)}" placeholder="Sponsor / grant">
+      <input class="inp" type="number" data-d="sponsors" data-i="${i}" data-f="amount" value="${s.amount}">
+      <select class="inp" data-d="sponsors" data-i="${i}" data-f="applies">
+        ${['General weekend','Artist fee','Education','Production'].map(o=>`<option${s.applies===o?' selected':''}>${o}</option>`).join('')}
+      </select>
+      <button class="x" data-del="sponsors" data-i="${i}">&times;</button>`;
+    wrap.appendChild(r);
+  });
+}
+function renderMerch(){
+  const wrap=$('#merchList'); wrap.innerHTML='';
+  const head=document.createElement('div'); head.className='lrow'; head.style.gridTemplateColumns='1fr 70px 70px 70px 28px';
+  head.innerHTML=`<span class="hint">Item</span><span class="hint">$</span><span class="hint">qty/nt</span><span class="hint">actual</span><span></span>`;
+  wrap.appendChild(head);
+  D.merch.forEach((m,i)=>{
+    const r=document.createElement('div'); r.className='lrow'; r.style.gridTemplateColumns='1fr 70px 70px 70px 28px';
+    r.innerHTML=`<input class="inp" data-d="merch" data-i="${i}" data-f="name" value="${esc(m.name)}">
+      <input class="inp" type="number" data-d="merch" data-i="${i}" data-f="price" value="${m.price}">
+      <input class="inp" type="number" data-d="merch" data-i="${i}" data-f="qty" value="${m.qty}">
+      <input class="inp" type="number" data-d="merch" data-i="${i}" data-f="actual" value="${m.actual}">
+      <button class="x" data-del="merch" data-i="${i}">&times;</button>`;
+    wrap.appendChild(r);
+  });
+}
+function renderBackline(){
+  const wrap=$('#backlineBody'); wrap.innerHTML='';
+  const grid=document.createElement('div'); grid.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-bottom:14px';
+  BACKLINE.forEach(b=>{
+    const l=document.createElement('label'); l.className='check';
+    l.innerHTML=`<input type="checkbox" data-back="${b.k}" ${backlineState[b.k]?'checked':''}> ${b.label}`;
+    grid.appendChild(l);
+  });
+  wrap.appendChild(grid);
+  const extra=document.createElement('div');
+  extra.innerHTML=`
+    <div class="row3">
+      <div class="field"><label>Hotel rooms</label><input class="inp" id="hx_rooms" type="number" value="${hospExtra.rooms}"></div>
+      <div class="field"><label>Hotel nights</label><input class="inp" id="hx_nights" type="number" value="${hospExtra.nights}"></div>
+      <div class="field"><label>Hotel rate</label><input class="inp" id="hx_rate" type="number" value="${hospExtra.rate}"></div>
+    </div>
+    <div class="field"><label>Transportation notes</label><input class="inp" id="hx_transport" value="${esc(hospExtra.transport)}"></div>
+    <div class="field"><label>Special hospitality notes</label><input class="inp" id="hx_hospnotes" value="${esc(hospExtra.hospnotes)}"></div>
+    <div class="field" style="margin-bottom:0"><label>Backline notes</label><input class="inp" id="hx_backnotes" value="${esc(hospExtra.backnotes)}"></div>`;
+  wrap.appendChild(extra);
+}
+function esc(s){ return String(s==null?'':s).replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+/* sync UI toggles to underlying state on load */
+function syncDayBoxes(){
+  ['fri','sat','sun'].forEach(d=>{
+    const cb=$('#f_'+d); if(cb) cb.closest('label').classList.toggle('on',cb.checked);
+  });
+}
+function syncToggles(){
+  $('#tierPanel').classList.toggle('hidden', !chk('f_tiered'));
+  $('#difftimesPanel').classList.toggle('hidden', !chk('f_difftimes'));
+  $('#wrapFnbScen').classList.toggle('hidden', val('f_fnbmode')!=='scenario');
+  $('#wrapLaborOverride').classList.toggle('hidden', !chk('s_override'));
+  updateDealUI();
+}
+/* ============================================================
+   CALCULATION ENGINE
+   opts: {attendance:0-100, fnbMult, merchMult}  (for scenarios)
+   ============================================================ */
+function compute(opts){
+  opts = opts||{};
+  const seats   = numv('f_seats');
+  const setlen  = numv('f_setlen');
+  const tiered  = chk('f_tiered');
+  const basePrice = numv('f_price');
+  const days = [
+    {key:'fri',label:'Friday',  on:chk('f_fri'), sets:parseInt(val('f_setsFri'))||0, price: tiered?numv('f_priceFri'):basePrice},
+    {key:'sat',label:'Saturday',on:chk('f_sat'), sets:parseInt(val('f_setsSat'))||0, price: tiered?numv('f_priceSat'):basePrice},
+    {key:'sun',label:'Sunday',  on:chk('f_sun'), sets:parseInt(val('f_setsSun'))||0, price: tiered?numv('f_priceSun'):basePrice}
+  ];
+  const onDays = days.filter(d=>d.on);
+  const nights = onDays.length;
+  let totalSets=0, totalCapacity=0, grossPotential=0;
+  onDays.forEach(d=>{ totalSets+=d.sets; totalCapacity+=seats*d.sets; grossPotential+=seats*d.sets*d.price; });
+  const blended = totalCapacity>0 ? grossPotential/totalCapacity : basePrice;
+
+  const attPct = (opts.attendance!=null?opts.attendance:numv('f_attendance'))/100;
+  const projTickets = round(totalCapacity*attPct);           // filled seats (incl comps)
+  const projGross   = projTickets*blended;                   // gross ticket value of filled seats
+
+  const totalComps = D.comps.reduce((a,c)=>a+(parseFloat(c.qty)||0),0);
+  const paidTickets = Math.max(0, projTickets-totalComps);
+  const ticketRevenue = paidTickets*blended;                 // net of comps
+  const lostToComps = totalComps*blended;
+
+  /* ----- F&B ----- */
+  const mode = val('f_fnbmode');
+  let perHead = numv('f_fnbper');
+  if(mode==='historical') perHead = histAvgPerAttendee();
+  else if(mode==='scenario'){ const sc=val('f_fnbscen'); perHead = perHead*(sc==='cons'?0.8:sc==='strong'?1.25:1); }
+  if(opts.fnbMult!=null) perHead = numv('f_fnbper')*opts.fnbMult;
+  const attendees = projTickets;                              // bodies in room
+  const fnbRevenue = attendees*perHead;
+  const foodPct = numv('f_foodcostpct')/100;
+  const foodCost = fnbRevenue*foodPct;
+  const fnbProfit = fnbRevenue-foodCost;
+  const fnbPerTicket = paidTickets>0 ? fnbRevenue/paidTickets : 0;
+
+  /* ----- staffing ----- */
+  let hourlyLabor = chk('s_override') ? numv('s_laboramount')
+                  : D.staff.reduce((a,s)=>a+(parseFloat(s.count)||0)*(parseFloat(s.rate)||0)*(parseFloat(s.hours)||0),0);
+  const chef = numv('s_chef');
+  const staffCost = hourlyLabor+chef;
+
+  /* ----- club costs ----- */
+  const sound = numv('f_sound');
+  const otherCosts = D.costs.reduce((a,c)=>{ const amt=parseFloat(c.amount)||0; return a+(c.scope==='night'?amt*nights:amt); },0);
+
+  /* ----- sponsors ----- */
+  const sponsorTotal = D.sponsors.reduce((a,s)=>a+(parseFloat(s.amount)||0),0);
+
+  /* ----- merch ----- */
+  const merchMult = opts.merchMult!=null?opts.merchMult:1;
+  const merchOn = chk('m_sold');
+  const commPct = numv('m_commission')/100;
+  const merchPerNight = D.merch.reduce((a,m)=>a+(parseFloat(m.price)||0)*(parseFloat(m.qty)||0),0)*merchMult;
+  const merchWeekend = merchOn ? merchPerNight*nights : 0;
+  const merchCommission = merchWeekend*commPct;
+  const merchArtist = merchWeekend-merchCommission;
+
+  /* ----- deal ----- */
+  const dealType = currentDeal;
+  const guarantee = numv('f_guarantee');
+  const artistPct = numv('f_artistpct')/100;
+  const basisKind = val('f_basis');
+  const breakPoint = numv('f_breakpoint');
+  const directShowCosts = sound+otherCosts+hourlyLabor+chef;
+  let basisAmount = basisKind==='gross'?projGross : basisKind==='netcomps'?ticketRevenue : Math.max(0,ticketRevenue-directShowCosts);
+  let artistPayment=0, vsWinner='';
+  if(dealType==='flat') artistPayment=guarantee;
+  else if(dealType==='vs'){ const pctPay=artistPct*basisAmount; artistPayment=Math.max(guarantee,pctPay); vsWinner = pctPay>=guarantee?'percentage':'guarantee'; }
+  else if(dealType==='door') artistPayment=artistPct*basisAmount;
+  else if(dealType==='plus') artistPayment=guarantee+artistPct*Math.max(0,basisAmount-breakPoint);
+
+  /* ----- roll-up ----- */
+  const totalVenueRevenue = ticketRevenue+fnbRevenue+merchCommission+sponsorTotal;
+  const totalCosts = artistPayment+foodCost+hourlyLabor+chef+sound+otherCosts;
+  const net = totalVenueRevenue-totalCosts;
+  const margin = totalVenueRevenue>0 ? net/totalVenueRevenue*100 : 0;
+  const laborPct = (val('s_laborbasis')==='total')
+      ? (totalVenueRevenue>0 ? staffCost/totalVenueRevenue*100 : 0)
+      : (fnbRevenue>0 ? staffCost/fnbRevenue*100 : 0);
+  const laborPctFnb = fnbRevenue>0 ? staffCost/fnbRevenue*100 : 0;
+
+  // breakeven: tickets must cover non-ticket costs minus F&B profit, merch & sponsor offsets
+  const nonTicketCosts = artistPayment+hourlyLabor+chef+sound+otherCosts;
+  const offsets = fnbProfit+merchCommission+sponsorTotal;
+  const breakevenTickets = blended>0 ? Math.max(0,(nonTicketCosts-offsets)/blended) : 0;
+  const breakevenAtt = totalCapacity>0 ? breakevenTickets/totalCapacity*100 : 0;
+  const costPerTicket = paidTickets>0 ? totalCosts/paidTickets : 0;
+  const netPerAttendee = attendees>0 ? net/attendees : 0;
+  const artistPctOfTix = ticketRevenue>0 ? artistPayment/ticketRevenue*100 : 0;
+
+  return {seats,setlen,nights,days,onDays,totalSets,totalCapacity,grossPotential,blended,tiered,
+    attPct,projTickets,projGross,totalComps,paidTickets,ticketRevenue,lostToComps,
+    perHead,attendees,fnbRevenue,foodCost,fnbProfit,fnbPerTicket,foodPct,mode,
+    hourlyLabor,chef,staffCost,sound,otherCosts,sponsorTotal,
+    merchOn,merchPerNight,merchWeekend,merchCommission,merchArtist,
+    dealType,guarantee,artistPct,basisKind,basisAmount,breakPoint,artistPayment,vsWinner,
+    totalVenueRevenue,totalCosts,net,margin,laborPct,laborPctFnb,
+    breakevenTickets,breakevenAtt,costPerTicket,netPerAttendee,artistPctOfTix};
+}
+
+function histAvgPerAttendee(){
+  const list=weekends.slice(0,numv('h_count')||6);
+  if(!list.length) return 48;
+  let s=0,n=0; list.forEach(w=>{ const att=w.attendees||Math.round(w.tickets/45); if(att>0){ s+=w.fnb/att; n++; } });
+  return n? s/n : 48;
+}
+
+/* ============================================================
+   RENDER  (read-outs + dashboard)
+   ============================================================ */
+let currentDeal='vs';
+
+function li(label,v,cls){ return `<div class="lineitem"><span>${label}</span><span class="v ${cls||''}">${v}</span></div>`; }
+
+function recalcAll(){
+  const c=compute();
+  // ticket readout
+  $('#attPctLbl').textContent=Math.round(c.attPct*100);
+  $('#attSeatsLbl').textContent=`${c.projTickets} of ${c.totalCapacity} seats`;
+  $('#ticketReadout').innerHTML =
+    li('Total capacity ('+c.onDays.map(d=>d.label.slice(0,3)).join(' + ')+')', c.totalCapacity+' seats')+
+    li('Gross potential (sold out)', money(c.grossPotential))+
+    li('Projected tickets @ '+Math.round(c.attPct*100)+'%', c.projTickets+' tix')+
+    li('Projected gross ticket revenue', '<b>'+money(c.projGross)+'</b>','');
+
+  // comps
+  $('#compMeta').textContent = c.totalComps+' comps';
+  $('#compReadout').innerHTML =
+    li('Total comps', c.totalComps)+
+    li('Paid tickets after comps', c.paidTickets)+
+    li('Lost potential revenue', money(c.lostToComps),'neg')+
+    li('Net ticket revenue after comps', money(c.ticketRevenue),'');
+
+  // deal
+  renderDeal(c);
+
+  // F&B
+  let fnbHint='';
+  if(c.mode==='historical') fnbHint=`Using historical average: ${moneyc(c.perHead)} / attendee across recent weekends.`;
+  else if(c.mode==='scenario') fnbHint=`Scenario adjusts your base ${moneyc(numv('f_fnbper'))} to ${moneyc(c.perHead)} / attendee.`;
+  $('#fnbModeHint').textContent=fnbHint;
+  $('#fnbReadout').innerHTML =
+    li('Projected attendees', c.attendees)+
+    li('F&B per attendee', moneyc(c.perHead))+
+    li('Projected F&B revenue', '<b>'+money(c.fnbRevenue)+'</b>')+
+    li('Food cost ('+Math.round(c.foodPct*100)+'%)', money(c.foodCost),'neg')+
+    li('Gross F&B profit', money(c.fnbProfit),'pos')+
+    li('F&B per paid ticket', moneyc(c.fnbPerTicket));
+
+  // staffing
+  $('#staffMeta').textContent = money(c.staffCost)+' · '+pct1(c.laborPct);
+  const labClass = c.laborPct<=numv('h_labortarget')?'pos':(c.laborPct<=numv('h_labortarget')+10?'':'neg');
+  $('#staffReadout').innerHTML =
+    li('Total hourly labor', money(c.hourlyLabor))+
+    li('Chef', money(c.chef))+
+    li('Total staff cost', '<b>'+money(c.staffCost)+'</b>')+
+    li('Labor % ('+(val('s_laborbasis')==='total'?'of total rev':'of F&B')+')', pct1(c.laborPct), labClass)+
+    (c.laborPct>numv('h_labortarget') ? `<div class="note" style="background:var(--amber-soft);border-color:var(--amber)">Labor is above the ${numv('h_labortarget')}% target.</div>`:'');
+
+  // costs
+  $('#costsMeta').textContent = money(c.sound+c.otherCosts);
+  $('#costsReadout').innerHTML =
+    li('Sound / Tech', money(c.sound))+
+    li('Other expenses', money(c.otherCosts))+
+    li('Total club costs (excl. labor/chef/food)', '<b>'+money(c.sound+c.otherCosts)+'</b>');
+
+  // sponsors
+  $('#sponsorMeta').textContent = c.sponsorTotal>0?money(c.sponsorTotal):'None';
+  $('#sponsorReadout').innerHTML =
+    li('Sponsor / grant income', money(c.sponsorTotal),'pos')+
+    li('Projected net WITH sponsorship', money(c.net),'')+
+    li('Projected net WITHOUT sponsorship', money(c.net-c.sponsorTotal),'')+
+    li('Difference sponsorship makes', money(c.sponsorTotal),'pos');
+
+  // merch
+  $('#merchMeta').textContent = numv('m_commission')+'% commission';
+  $('#merchReadout').innerHTML =
+    li('Est. merch / night', money(c.merchPerNight))+
+    li('Est. merch (weekend)', money(c.merchWeekend))+
+    li('JFA commission ('+numv('m_commission')+'%)', money(c.merchCommission),'pos')+
+    li('Artist merch share', money(c.merchArtist));
+
+  // exclusivity meta
+  $('#exclMeta').textContent = chk('x_enabled') ? `${numv('x_miles')} mi / ${numv('x_days')} days` : 'Off';
+  $('#backlineMeta').textContent = backlineSummary();
+
+  renderDashboard(c);
+  renderScenarios();
+  renderActuals(c);
+  if(!$('#tab-health').classList.contains('hidden')) renderHealth();
+  markDirty(); persistCurrent();
+}
+
+function renderDeal(c){
+  // VS note
+  let note='';
+  if(c.dealType==='vs'){
+    note=`${money(c.guarantee)} guarantee <i>vs</i> ${Math.round(c.artistPct*100)}% of ${basisLabel(c.basisKind)} (${money(c.artistPct*c.basisAmount)}). <b>${c.vsWinner} wins.</b>`;
+  } else if(c.dealType==='flat'){ note=`Flat guarantee of <b>${money(c.guarantee)}</b>.`; }
+  else if(c.dealType==='door'){ note=`Straight ${Math.round(c.artistPct*100)}% of ${basisLabel(c.basisKind)} = <b>${money(c.artistPayment)}</b>.`; }
+  else if(c.dealType==='plus'){ note=`${money(c.guarantee)} + ${Math.round(c.artistPct*100)}% over ${money(c.breakPoint)} break = <b>${money(c.artistPayment)}</b>.`; }
+  $('#dealNote').innerHTML=note;
+  $('#basisWord').textContent = c.dealType==='door'?'gross':basisLabel(c.basisKind);
+  $('#dealMinis').innerHTML =
+    miniCard(money(c.artistPayment),'Artist payment','')+
+    miniCard(Math.round(c.breakevenTickets)+' tix','Breakeven ('+pct1(c.breakevenAtt)+')', c.breakevenAtt<=c.attPct*100?'g':'a')+
+    miniCard(pct1(c.artistPctOfTix),'Artist % of ticket rev', c.artistPctOfTix>90?'r':c.artistPctOfTix>75?'a':'g');
+}
+function basisLabel(k){ return k==='gross'?'gross':k==='netcomps'?'net tickets':'net after costs'; }
+function miniCard(big,lab,tone){ return `<div class="mini ${tone||''}"><div class="big">${big}</div><div class="lab">${lab}</div></div>`; }
+
+function backlineSummary(){
+  const on=BACKLINE.filter(b=>backlineState[b.k]).length;
+  const hasHotel=backlineState.hotel, hasTrans=backlineState.transport;
+  if(hasHotel||hasTrans) return 'Backline + travel';
+  return 'Backline + hospitality';
+}
+
+/* ---------- DASHBOARD ---------- */
+function renderDashboard(c){
+  const mt=numv('h_margintarget'), lt=numv('h_labortarget');
+  const marginTone = c.margin>=mt?'good':(c.margin>=mt-5?'warn':'bad');
+  const laborTone  = c.laborPct<=lt?'good':(c.laborPct<=lt+10?'warn':'bad');
+  const goalHit = c.net>=4000 && c.net<=6000 ? 'on target' : c.net>6000 ? 'above goal' : 'below goal';
+  const netTone = c.net>=4000?'good':'bad';
+  const g=$('#dashGrid');
+  g.innerHTML =
+    `<div class="dcard hero"><div class="lab">Projected Net</div><div class="val">${money(c.net)}</div><div class="sub">Goal: net $4,000–$5,000 · <b style="color:#fff">${goalHit}</b></div></div>`+
+    dcard('Projected Margin', pct1(c.margin), 'Target ≥ '+mt+'%', marginTone)+
+    dcard('Labor %', pct1(c.laborPct), 'Target ≤ '+lt+'%', laborTone)+
+    dcard('Total Venue Revenue', money(c.totalVenueRevenue), 'Tickets + F&B + merch + grants')+
+    dcard('Ticket Revenue', money(c.ticketRevenue), c.paidTickets+' paid tickets')+
+    dcard('F&B Revenue', money(c.fnbRevenue), moneyc(c.perHead)+'/head · profit '+money(c.fnbProfit))+
+    dcard('Merch Commission', money(c.merchCommission), numv('m_commission')+'% of '+money(c.merchWeekend))+
+    dcard('Sponsorship', money(c.sponsorTotal), c.sponsorTotal>0?'added to revenue':'none')+
+    dcard('Artist Payment', money(c.artistPayment), pct1(c.artistPctOfTix)+' of ticket rev')+
+    dcard('Food Cost', money(c.foodCost), Math.round(c.foodPct*100)+'% of F&B')+
+    dcard('Labor + Chef', money(c.staffCost), money(c.hourlyLabor)+' labor + '+money(c.chef)+' chef')+
+    dcard('Sound + Other', money(c.sound+c.otherCosts), 'sound '+money(c.sound))+
+    dcard('Breakeven', Math.round(c.breakevenTickets)+' tix', pct1(c.breakevenAtt)+' attendance', c.breakevenAtt<=c.attPct*100?'good':'warn')+
+    dcard('Cost / Ticket', moneyc(c.costPerTicket), 'all costs ÷ paid tix')+
+    dcard('Net / Attendee', moneyc(c.netPerAttendee), c.attendees+' attendees')+
+    dcard('Total Costs', money(c.totalCosts), 'artist + food + labor + chef + sound + other');
+}
+function dcard(lab,val,sub,tone){ return `<div class="dcard ${tone||''}"><div class="lab">${lab}</div><div class="val">${val}</div><div class="sub">${sub||''}</div></div>`; }
+
+/* ---------- SCENARIOS ---------- */
+function renderScenarios(){
+  const defs=[
+    {k:'Conservative',att:65,fnb:0.8,merch:0.7},
+    {k:'Expected',att:numv('f_attendance'),fnb:1,merch:1},
+    {k:'Optimistic',att:95,fnb:1.25,merch:1.3}
+  ];
+  let rows=defs.map(d=>{
+    const c=compute({attendance:d.att,fnbMult:d.fnb,merchMult:d.merch});
+    return {d,c};
+  });
+  let html=`<tr><th>Scenario</th><th>Attd</th><th>Tickets</th><th>F&B</th><th>Revenue</th><th>Artist</th><th>Net</th><th>Margin</th></tr>`;
+  rows.forEach(({d,c})=>{
+    const tone = c.net>=4000?'pos':'neg';
+    html+=`<tr><td><b>${d.k}</b></td><td>${d.att}%</td><td>${c.paidTickets}</td><td>${money(c.fnbRevenue)}</td><td>${money(c.totalVenueRevenue)}</td><td>${money(c.artistPayment)}</td><td class="${tone}"><b>${money(c.net)}</b></td><td>${pct1(c.margin)}</td></tr>`;
+  });
+  $('#scenTable').innerHTML=html;
+}
+
+/* ---------- POST-SHOW ACTUALS ---------- */
+function renderActuals(proj){
+  const t=numv('ac_tickets');
+  if(t<=0 && numv('ac_ticketrev')<=0 && numv('ac_fnb')<=0){ $('#actualsMeta').textContent='Not entered'; $('#actualsReadout').innerHTML='<div class="hint">Enter actuals after the weekend to compare against projection.</div>'; return; }
+  const tickRev=numv('ac_ticketrev'), fnb=numv('ac_fnb'), food=numv('ac_foodcost'),
+        labor=numv('ac_labor'), chef=numv('ac_chef')||proj.chef, sound=numv('ac_sound')||proj.sound,
+        artist=numv('ac_artist'), merch=numv('ac_merch'), other=numv('ac_other');
+  const merchComm = merch*numv('m_commission')/100;
+  const rev = tickRev+fnb+merchComm+proj.sponsorTotal;
+  const costs = food+labor+chef+sound+artist+other;
+  const net = rev-costs;
+  const margin = rev>0?net/rev*100:0;
+  const laborPct = fnb>0?(labor+chef)/fnb*100:0;
+  const perAtt = t>0?fnb/t:0;
+  const artPct = tickRev>0?artist/tickRev*100:0;
+  const diff = net-proj.net;
+  $('#actualsMeta').textContent = money(net)+' net · '+pct1(margin);
+  $('#actualsReadout').innerHTML =
+    li('Actual total revenue', money(rev))+
+    li('Actual total costs', money(costs),'neg')+
+    li('Actual venue net', '<b>'+money(net)+'</b>', net>=0?'pos':'neg')+
+    li('Δ vs projection ('+money(proj.net)+')', (diff>=0?'+':'')+money(diff), diff>=0?'pos':'neg')+
+    li('Actual margin', pct1(margin))+
+    li('Actual labor % (of F&B)', pct1(laborPct))+
+    li('Actual F&B per attendee', moneyc(perAtt))+
+    li('Artist payment % of ticket rev', pct1(artPct));
+}
+
+/* ============================================================
+   WEEKEND HEALTH VIEW
+   ============================================================ */
+function wkCalc(w){
+  const rev=w.tickets+w.fnb;
+  const costs=w.foodcost+w.artist+w.labor+w.chef+w.sound+(w.other||0);
+  const net=rev-costs;
+  const margin=rev>0?net/rev*100:0;
+  const att=w.attendees||Math.round(w.tickets/45);
+  const laborPct=w.fnb>0?(w.labor+w.chef)/w.fnb*100:0;
+  const perAtt=att>0?w.fnb/att:0;
+  return {rev,costs,net,margin,att,laborPct,perAtt};
+}
+function tone(margin,labor){ const mt=numv('h_margintarget'),lt=numv('h_labortarget');
+  let m = margin>=mt?'g':(margin>=mt-5?'a':'r');
+  return m;
+}
+function renderHealth(){
+  const list=weekends.slice(0,numv('h_count')||6);
+  const grid=$('#weekGrid'); grid.innerHTML='';
+  const mt=numv('h_margintarget'), lt=numv('h_labortarget');
+  list.forEach(w=>{
+    const k=wkCalc(w);
+    const mTone = k.margin>=mt?'g':(k.margin>=mt-5?'a':'r');
+    const lTone = k.laborPct<=lt?'g':(k.laborPct<=lt+15?'a':'r');
+    const card=document.createElement('div'); card.className='weekcard '+mTone;
+    card.innerHTML=`
+      <div class="wh"><div class="date">${w.range}</div><div class="net ${k.net>=0?'pos':'neg'}">${money(k.net)}</div></div>
+      <div class="artist">${esc(w.artists||'—')}</div>
+      <div class="wstats">
+        <span class="k">Tickets</span><span class="vv">${money(w.tickets)}</span>
+        <span class="k">F&B</span><span class="vv">${money(w.fnb)}</span>
+        <span class="k">Food cost</span><span class="vv">${money(w.foodcost)}</span>
+        <span class="k">Artist fees</span><span class="vv">${money(w.artist)}</span>
+        <span class="k">Hourly labor</span><span class="vv">${money(w.labor)}</span>
+        <span class="k">Chef</span><span class="vv">${money(w.chef)}</span>
+        <span class="k">Sound</span><span class="vv">${money(w.sound)}</span>
+        <span class="k">F&B / head</span><span class="vv">${moneyc(k.perAtt)}</span>
+      </div>
+      <div class="wbadges">
+        <span class="badge ${mTone}">Margin ${pct1(k.margin)}</span>
+        <span class="badge ${lTone}">Labor ${pct1(k.laborPct)}</span>
+        <button class="btn sm no-print" data-editwk="${w.id}" style="margin-left:auto">Edit</button>
+        ${w.id&&w.id.startsWith('w')?'':`<button class="btn sm danger no-print" data-delwk="${w.id}">Delete</button>`}
+      </div>`;
+    grid.appendChild(card);
+  });
+  // comparison vs current offer
+  const c=compute();
+  const avg = avgWeekends(list);
+  const cmpRow=(lab,proj,recent,fmt,better)=>{
+    const dv=proj-recent; const good = better==='hi'? dv>=0 : dv<=0;
+    return `<tr><td>${lab}</td><td>${fmt(proj)}</td><td>${fmt(recent)}</td><td class="${good?'pos':'neg'}">${dv>=0?'+':''}${fmt(dv)}</td></tr>`;
+  };
+  $('#healthCompare').innerHTML=`<table class="cmp">
+    <tr><th>Metric</th><th>This offer</th><th>Recent avg</th><th>Δ</th></tr>
+    ${cmpRow('Net profit', c.net, avg.net, money,'hi')}
+    ${cmpRow('Margin %', c.margin, avg.margin, pct1,'hi')}
+    ${cmpRow('Labor % (of F&B)', c.laborPctFnb, avg.laborPct, pct1,'lo')}
+    ${cmpRow('F&B per attendee', c.perHead, avg.perAtt, moneyc,'hi')}
+    ${cmpRow('Ticket revenue', c.ticketRevenue, avg.tickets, money,'hi')}
+    ${cmpRow('Artist fees', c.artistPayment, avg.artist, money,'lo')}
+  </table>`;
+}
+function avgWeekends(list){
+  const n=list.length||1; let o={net:0,margin:0,laborPct:0,perAtt:0,tickets:0,artist:0};
+  list.forEach(w=>{ const k=wkCalc(w); o.net+=k.net; o.margin+=k.margin; o.laborPct+=k.laborPct; o.perAtt+=k.perAtt; o.tickets+=w.tickets; o.artist+=w.artist; });
+  Object.keys(o).forEach(k=>o[k]/=n); return o;
+}
+
+/* ============================================================
+   LIBRARY & SEASON
+   ============================================================ */
+function renderLibrary(){
+  $('#libCount').textContent=offers.length+' saved';
+  const wrap=$('#libList');
+  if(!offers.length){ wrap.innerHTML='<div class="hint">No saved offers yet. Build an offer and hit Save.</div>'; }
+  else {
+    wrap.innerHTML='';
+    offers.slice().sort((a,b)=>b.updated-a.updated).forEach(o=>{
+      const c=computeFromState(o);
+      const item=document.createElement('div'); item.className='libitem';
+      item.innerHTML=`<div class="li-main"><b>${esc(o.name)}</b><div class="li-sub">${esc(o.fields.f_dates||'—')} · ${(o.fields.f_artist||'').trim()||'no artist'} · ${dealName(o)}</div></div>
+        <div class="li-net ${c.net>=4000?'pos':'neg'}">${money(c.net)}</div>
+        <button class="btn sm" data-load="${o.id}">Load</button>
+        <button class="btn sm danger" data-deloffer="${o.id}">Delete</button>`;
+      wrap.appendChild(item);
+    });
+  }
+  // season view
+  let tNet=0,tRev=0,tArt=0,tFnb=0;
+  offers.forEach(o=>{ const c=computeFromState(o); tNet+=c.net; tRev+=c.totalVenueRevenue; tArt+=c.artistPayment; tFnb+=c.fnbRevenue; });
+  $('#seasonView').innerHTML = offers.length? `<div class="dashgrid">
+      ${dcard('Saved offers', offers.length, 'in library')}
+      ${dcard('Projected season net', money(tNet), 'sum of saved offers', tNet>=0?'good':'bad')}
+      ${dcard('Projected revenue', money(tRev), 'venue revenue')}
+      ${dcard('Projected F&B', money(tFnb), 'food & beverage')}
+      ${dcard('Projected artist fees', money(tArt), 'total payouts')}
+      ${dcard('Avg net / offer', money(offers.length?tNet/offers.length:0), 'per weekend')}
+    </div>` : '<div class="hint">Save offers to build a season projection.</div>';
+}
+function dealName(o){ const d=o._deal||'vs'; return {flat:'Flat',vs:'VS Deal',door:'Door Split',plus:'Plus Deal'}[d]||'VS Deal'; }
+function computeFromState(o){
+  // compute net for a saved offer without disturbing the live form
+  const snap=gatherState(); const liveDeal=currentDeal;
+  applyStateSilent(o); const c=compute(); applyStateSilent(snap); currentDeal=liveDeal; updateDealUI();
+  return c;
+}
+function applyStateSilent(s){
+  Object.entries(s.fields||{}).forEach(([id,v])=>setV(id,v));
+  if(s.D) D=JSON.parse(JSON.stringify(s.D));
+  if(s.backline) backlineState=Object.assign({},s.backline);
+  currentDeal = (s.fields&&s.fields.__deal) || s._deal || currentDeal;
+}
+
+/* ============================================================
+   DEAL UI
+   ============================================================ */
+function updateDealUI(){
+  $$('#dealGrid .dealopt').forEach(o=>o.classList.toggle('on', o.dataset.deal===currentDeal));
+  const show=(id,b)=>$('#'+id).classList.toggle('hidden',!b);
+  show('wrapGuarantee', currentDeal!=='door');
+  show('wrapPct', currentDeal!=='flat');
+  show('wrapBasis', currentDeal!=='flat');
+  show('wrapBreak', currentDeal==='plus');
+}
+
+/* ============================================================
+   PERSISTENCE
+   ============================================================ */
+let DEFAULTS=null, suppressDirty=false;
+function markDirty(){ if(suppressDirty) return; dirty=true; $('#statusbar').classList.add('dirty'); if(currentOfferId) $('#offerStatus').textContent='(unsaved changes)'; }
+function persistCurrent(){ saveLS(LS_CURRENT, gatherState()); }
+
+function saveOffer(asNew){
+  const s=gatherState();
+  if(asNew||!currentOfferId){ s.id=uid(); currentOfferId=s.id; }
+  const idx=offers.findIndex(o=>o.id===s.id);
+  if(idx>=0&&!asNew) offers[idx]=s; else offers.push(s);
+  saveLS(LS_OFFERS,offers);
+  dirty=false; $('#statusbar').classList.remove('dirty');
+  $('#offerName').textContent=s.name; $('#offerStatus').textContent='saved';
+  renderLibrary(); toast(asNew?'Saved as new offer':'Offer saved');
+}
+function loadOffer(id){
+  const o=offers.find(x=>x.id===id); if(!o) return;
+  applyState(JSON.parse(JSON.stringify(o)));
+  $('#offerName').textContent=o.name; $('#offerStatus').textContent='loaded';
+  dirty=false; $('#statusbar').classList.remove('dirty');
+  switchTab('calc'); toast('Loaded: '+o.name);
+}
+function newOffer(){
+  if(dirty && !confirm('Discard unsaved changes and start a new offer?')) return;
+  applyState(JSON.parse(JSON.stringify(DEFAULTS)));
+  currentOfferId=null; $('#offerName').textContent='New Offer'; $('#offerStatus').textContent='(not saved)';
+  $('#statusbar').classList.remove('dirty'); delLS(LS_CURRENT);
+  toast('New offer started');
+}
+
+/* ============================================================
+   TABS
+   ============================================================ */
+function switchTab(name){
+  $$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));
+  $('#tab-calc').classList.toggle('hidden',name!=='calc');
+  $('#tab-health').classList.toggle('hidden',name!=='health');
+  $('#tab-library').classList.toggle('hidden',name!=='library');
+  if(name==='health') renderHealth();
+  if(name==='library') renderLibrary();
+}
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+// tabs
+$$('.tab').forEach(t=>t.addEventListener('click',()=>switchTab(t.dataset.tab)));
+
+// deal selection
+$('#dealGrid').addEventListener('click',e=>{ const o=e.target.closest('.dealopt'); if(!o)return; currentDeal=o.dataset.deal; updateDealUI(); recalcAll(); });
+
+// collapsibles
+$$('.collapse .chead').forEach(h=>h.addEventListener('click',e=>{ if(e.target.closest('input,button,select'))return; h.closest('.collapse').classList.toggle('closed'); }));
+
+// global input handler for the calculator tab
+function onCalcInput(e){
+  const el=e.target;
+  // dynamic list edits
+  if(el.dataset && el.dataset.d){
+    const arr=D[el.dataset.d]; const i=+el.dataset.i; const f=el.dataset.f;
+    if(arr&&arr[i]!==undefined){ arr[i][f]= (el.type==='number')? (parseFloat(el.value)||0) : el.value; }
+  }
+  // backline checkboxes
+  if(el.dataset && el.dataset.back){ backlineState[el.dataset.back]=el.checked; }
+  // hospitality extras
+  if(el.id==='hx_rooms') hospExtra.rooms=parseFloat(el.value)||0;
+  if(el.id==='hx_nights') hospExtra.nights=parseFloat(el.value)||0;
+  if(el.id==='hx_rate') hospExtra.rate=parseFloat(el.value)||0;
+  if(el.id==='hx_transport') hospExtra.transport=el.value;
+  if(el.id==='hx_hospnotes') hospExtra.hospnotes=el.value;
+  if(el.id==='hx_backnotes') hospExtra.backnotes=el.value;
+  // day toggles
+  if(['f_fri','f_sat','f_sun'].includes(el.id)) el.closest('label').classList.toggle('on',el.checked);
+  // toggles that change layout
+  if(['f_tiered','f_difftimes','f_fnbmode','s_override','f_fnbscen'].includes(el.id)) syncToggles();
+  // slider labels
+  $('#pctLbl').textContent=val('f_artistpct');
+  $('#attPctLbl').textContent=val('f_attendance');
+  recalcAll();
+}
+$('#tab-calc').addEventListener('input',onCalcInput);
+$('#tab-calc').addEventListener('change',onCalcInput);
+
+// add / delete dynamic rows + cost presets
+$('#tab-calc').addEventListener('click',e=>{
+  const add=e.target.dataset.add, del=e.target.dataset.del, preset=e.target.dataset.preset;
+  if(add){
+    if(add==='comp') D.comps.push({name:'New comp',qty:0});
+    if(add==='staff') D.staff.push({role:'New role',count:1,rate:18,hours:12});
+    if(add==='cost') D.costs.push({name:'New expense',amount:0,scope:'weekend',notes:''});
+    if(add==='sponsor') D.sponsors.push({name:'New sponsor',amount:0,applies:'General weekend'});
+    if(add==='merch') D.merch.push({name:'New item',price:25,qty:0,actual:0});
+    renderDynamic(); recalcAll();
+  }
+  if(del){ D[del].splice(+e.target.dataset.i,1); renderDynamic(); recalcAll(); }
+  if(preset){ D.costs.push({name:preset,amount:0,scope:'weekend',notes:''}); renderDynamic(); recalcAll(); }
+});
+
+// health settings
+['h_count','h_foodpct','h_sound','h_chef','h_margintarget','h_labortarget'].forEach(id=>{
+  const el=$('#'+id); el.addEventListener('input',()=>{ renderHealth(); recalcAll(); });
+});
+
+// weekend edit / delete (delegated)
+$('#weekGrid').addEventListener('click',e=>{
+  const ed=e.target.dataset.editwk, dl=e.target.dataset.delwk;
+  if(dl){ if(confirm('Delete this weekend?')){ weekends=weekends.filter(w=>w.id!==dl); saveLS(LS_WEEKENDS,weekends); renderHealth(); } }
+  if(ed) editWeekend(ed);
+});
+function editWeekend(id){
+  const w=weekends.find(x=>x.id===id); if(!w) return;
+  const f=(k,l)=>`<div class="field"><label>${l}</label><input class="inp" id="ew_${k}" value="${esc(w[k])}"></div>`;
+  openModal('Edit weekend', `
+    <div class="field"><label>Date range</label><input class="inp" id="ew_range" value="${esc(w.range)}"></div>
+    <div class="field"><label>Artist(s)</label><input class="inp" id="ew_artists" value="${esc(w.artists)}"></div>
+    <div class="row3">${f('tickets','Ticket $')}${f('fnb','F&B $')}${f('foodcost','Food cost $')}</div>
+    <div class="row3">${f('artist','Artist $')}${f('labor','Labor $')}${f('chef','Chef $')}</div>
+    <div class="row3">${f('sound','Sound $')}${f('other','Other $')}${f('attendees','Attendees')}</div>
+    <button class="btn primary" id="ew_save">Save weekend</button>`);
+  $('#ew_save').addEventListener('click',()=>{
+    w.range=val('ew_range'); w.artists=val('ew_artists');
+    ['tickets','fnb','foodcost','artist','labor','chef','sound','other','attendees'].forEach(k=>w[k]=numv('ew_'+k));
+    saveLS(LS_WEEKENDS,weekends); closeModal(); renderHealth(); toast('Weekend updated');
+  });
+}
+
+// scenario apply buttons
+$$('.scenbtn').forEach(b=>b.addEventListener('click',()=>{
+  const s=b.dataset.scen; const base=numv('f_fnbper');
+  if(s==='cons'){ setV('f_attendance',65); setV('f_fnbper',Math.round(base*0.8)); }
+  if(s==='exp'){ setV('f_attendance',85); }
+  if(s==='opt'){ setV('f_attendance',95); setV('f_fnbper',Math.round(base*1.25)); }
+  $('#attPctLbl').textContent=val('f_attendance'); recalcAll(); toast('Applied '+b.textContent.split(/\d/)[0].trim()+' scenario');
+}));
+
+// status-bar buttons
+$('#btnSave').addEventListener('click',()=>saveOffer(false));
+$('#btnSaveNew').addEventListener('click',()=>saveOffer(true));
+$('#btnNew').addEventListener('click',newOffer);
+$('#btnEmail').addEventListener('click',showEmail);
+$('#btnExport').addEventListener('click',showExport);
+
+// library actions
+$('#libList').addEventListener('click',e=>{
+  const ld=e.target.dataset.load, dl=e.target.dataset.deloffer;
+  if(ld) loadOffer(ld);
+  if(dl){ if(confirm('Delete this saved offer?')){ offers=offers.filter(o=>o.id!==dl); saveLS(LS_OFFERS,offers); renderLibrary(); } }
+});
+
+// modal close
+$('#modalClose').addEventListener('click',closeModal);
+$('#modalBg').addEventListener('click',e=>{ if(e.target===$('#modalBg')) closeModal(); });
+
+// import buttons
+$('#btnImportTix').addEventListener('click',()=>importData('ticket'));
+$('#btnImportMerch').addEventListener('click',()=>importData('merch'));
+$('#btnSaveWeekend').addEventListener('click',saveWeekendFromActuals);
+
+/* ============================================================
+   IMPORT / EXPORT
+   ============================================================ */
+function importData(kind){
+  openModal((kind==='ticket'?'Import ticket data':'Import merch data'),
+    `<div class="hint" style="margin-bottom:8px">Paste CSV or tab-separated rows (with or without a header). We'll total the quantity and dollar columns.</div>
+     <textarea class="inp" id="impText" style="min-height:180px;font-family:var(--mono)" placeholder="qty,price&#10;2,45&#10;4,45"></textarea>
+     <div style="margin-top:10px;display:flex;gap:8px"><button class="btn primary" id="impParse">Parse &amp; fill</button><span class="hint" id="impResult"></span></div>`);
+  $('#impParse').addEventListener('click',()=>{
+    const r=parseCSV($('#impText').value);
+    if(!r){ $('#impResult').textContent='Could not parse.'; return; }
+    if(kind==='ticket'){ setV('ac_tickets',r.tickets); setV('ac_ticketrev',r.rev); }
+    else { setV('ac_merch',r.rev); }
+    $('#impResult').textContent=`${r.tickets} rows · ${money(r.rev)}`;
+    if($('#card-actuals').classList.contains('closed')) $('#card-actuals').classList.remove('closed');
+    recalcAll(); setTimeout(closeModal,700);
+  });
+}
+function parseCSV(text){
+  const lines=(text||'').trim().split(/\r?\n/).filter(l=>l.trim()); if(!lines.length) return null;
+  const delim=lines[0].includes('\t')?'\t':',';
+  const header=lines[0].split(delim).map(h=>h.trim().toLowerCase());
+  const hasHeader=header.some(h=>/qty|quantity|price|total|amount|revenue|ticket|sold|count|gross/.test(h));
+  const qi=hasHeader?header.findIndex(h=>/qty|quantity|ticket|sold|count/.test(h)):-1;
+  const pi=hasHeader?header.findIndex(h=>/total|amount|revenue|gross|price/.test(h)):-1;
+  const rows=hasHeader?lines.slice(1):lines;
+  let tickets=0,rev=0;
+  rows.forEach(l=>{
+    const cells=l.split(delim);
+    let q=qi>=0?parseFloat((cells[qi]||'').replace(/[^0-9.\-]/g,'')):1; if(isNaN(q))q=1;
+    let p=pi>=0?parseFloat((cells[pi]||'').replace(/[^0-9.\-]/g,'')):NaN;
+    if(pi<0){ for(const c of cells){ const m=parseFloat((c||'').replace(/[^0-9.\-]/g,'')); if(!isNaN(m)&&/[.$]/.test(c)){p=m;break;} } }
+    tickets+=q; if(!isNaN(p)) rev+=p;
+  });
+  return {tickets:Math.round(tickets),rev:Math.round(rev)};
+}
+function saveWeekendFromActuals(){
+  const w={ id:uid(), range: val('f_dates')||val('f_artist')||'New weekend', artists: val('f_artist')||'—',
+    tickets:numv('ac_ticketrev'), fnb:numv('ac_fnb'), foodcost:numv('ac_foodcost'),
+    artist:numv('ac_artist'), labor:numv('ac_labor'), chef:numv('ac_chef')||1635,
+    sound:numv('ac_sound')||600, other:numv('ac_other'), attendees:numv('ac_tickets')||0 };
+  if(!w.tickets && !w.fnb){ toast('Enter actuals first'); return; }
+  weekends.unshift(w); saveLS(LS_WEEKENDS,weekends); toast('Saved to Weekend Health'); renderHealth();
+}
+
+function showExport(){
+  openModal('Export & Share',
+    `<div style="display:flex;flex-direction:column;gap:10px">
+      <button class="btn" id="exPrint">🖨️  Print / Save as PDF</button>
+      <button class="btn" id="exCSV">📄  Download CSV summary</button>
+      <button class="btn" id="exJSON">💾  Download offer (JSON)</button>
+      <button class="btn" id="exEmail">✉️  Generate artist offer email</button>
+     </div>`);
+  $('#exPrint').addEventListener('click',()=>{ closeModal(); setTimeout(()=>window.print(),200); });
+  $('#exCSV').addEventListener('click',exportCSV);
+  $('#exJSON').addEventListener('click',exportJSON);
+  $('#exEmail').addEventListener('click',()=>{ closeModal(); showEmail(); });
+}
+function download(name,text,type){ const b=new Blob([text],{type:type||'text/plain'}); const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download=name; a.click(); URL.revokeObjectURL(u); }
+function exportCSV(){
+  const c=compute();
+  const rows=[['Metric','Value'],
+    ['Artist',val('f_artist')],['Dates',val('f_dates')],['Deal',currentDeal],
+    ['Total capacity',c.totalCapacity],['Projected tickets',c.projTickets],['Paid tickets',c.paidTickets],
+    ['Gross potential',c.grossPotential],['Projected gross ticket revenue',round(c.projGross)],
+    ['Net ticket revenue',round(c.ticketRevenue)],['F&B revenue',round(c.fnbRevenue)],['Food cost',round(c.foodCost)],
+    ['Merch commission',round(c.merchCommission)],['Sponsorship',round(c.sponsorTotal)],
+    ['Total venue revenue',round(c.totalVenueRevenue)],['Artist payment',round(c.artistPayment)],
+    ['Hourly labor',round(c.hourlyLabor)],['Chef',round(c.chef)],['Sound',round(c.sound)],['Other costs',round(c.otherCosts)],
+    ['Total costs',round(c.totalCosts)],['Projected net',round(c.net)],['Margin %',c.margin.toFixed(1)],
+    ['Labor %',c.laborPct.toFixed(1)],['Breakeven tickets',round(c.breakevenTickets)],['Breakeven attendance %',c.breakevenAtt.toFixed(1)],
+    ['Cost per ticket',c.costPerTicket.toFixed(2)],['Net per attendee',c.netPerAttendee.toFixed(2)]];
+  download((val('f_artist')||'offer').replace(/\W+/g,'_')+'_summary.csv', rows.map(r=>r.map(x=>`"${x}"`).join(',')).join('\n'),'text/csv');
+  toast('CSV downloaded');
+}
+function exportJSON(){ download((val('f_artist')||'offer').replace(/\W+/g,'_')+'.json', JSON.stringify(gatherState(),null,2),'application/json'); toast('JSON downloaded'); }
+
+/* ============================================================
+   EMAIL OFFER GENERATOR
+   ============================================================ */
+function showEmail(){
+  const text=buildEmail();
+  openModal('Artist Offer Email',
+    `<textarea class="emailbox" id="emailText">${text.replace(/</g,'&lt;')}</textarea>
+     <div style="margin-top:10px;display:flex;gap:8px"><button class="btn primary" id="copyEmail">Copy to clipboard</button></div>`);
+  $('#copyEmail').addEventListener('click',()=>{ const ta=$('#emailText'); ta.select(); try{document.execCommand('copy');}catch(e){} navigator.clipboard&&navigator.clipboard.writeText(ta.value); toast('Copied'); });
+}
+function buildEmail(){
+  const c=compute();
+  const artist=val('f_artist')||'[Artist]';
+  const dates=val('f_dates')||'[date(s)]';
+  const dealLine=dealTermsText(c);
+  let times;
+  if(chk('f_difftimes')){
+    times=[]; if(chk('f_fri'))times.push(`Friday: ${val('dt_fri1')} & ${val('dt_fri2')} (doors ${val('dt_friD')})`);
+    if(chk('f_sat'))times.push(`Saturday: ${val('dt_sat1')} & ${val('dt_sat2')} (doors ${val('dt_satD')})`);
+    if(chk('f_sun'))times.push(`Sunday: ${val('dt_sun1')} & ${val('dt_sun2')} (doors ${val('dt_sunD')})`);
+    times='  '+times.join('\n  ');
+  } else {
+    times=`  Sets at ${val('f_set1')} & ${val('f_set2')} (${val('f_setlen')} min each). Doors ${val('f_doors')}.`;
+    if(chk('f_sun')) times+=`\n  Sunday matinee: 4:00 PM & 6:00 PM.`;
+  }
+  const back=BACKLINE.filter(b=>['piano','bass','drums','sound'].includes(b.k)&&backlineState[b.k]).map(b=>b.label);
+  const hosp=BACKLINE.filter(b=>['dinner','green','soundcheck','parking'].includes(b.k)&&backlineState[b.k]).map(b=>b.label);
+  let travel='';
+  if(backlineState.hotel){ travel+=`\n  Hotel: ${hospExtra.rooms||1} room(s) × ${hospExtra.nights||1} night(s).`; }
+  if(backlineState.transport){ travel+=`\n  Transportation: ${hospExtra.transport||'provided'}.`; }
+  let radius='';
+  if(chk('x_enabled')) radius=`\n\nEXCLUSIVITY\n  ${numv('x_miles')}-mile radius clause, ${numv('x_days')} days before/after. Excluded: ${val('x_venues')}.`;
+
+  return `Subject: Jazz Forum — Offer for ${artist}, ${dates}
+
+Hi${val('f_agent')? ' '+val('f_agent'):''},
+
+We'd love to present ${artist} at the Jazz Forum in Tarrytown, NY for ${dates}. Here are the terms:
+
+ENGAGEMENT
+  ${dates} · Jazz Forum (90 seats)
+${times}
+
+DEAL
+  ${dealLine}
+
+TICKETS
+  $${numv('f_price')} per ticket.
+
+MERCH
+  Artist-provided merch sold at ${numv('m_commission')}% commission to Jazz Forum Arts.
+
+HOSPITALITY
+  ${hosp.length?hosp.join(', '):'Dinner, green room, soundcheck'}.
+
+BACKLINE
+  ${back.length?back.join(', '):'Steinway B piano, house bass & amp, Canopus drum kit, sound system'}.${travel}${radius}
+
+${val('f_dealnotes')?'NOTES\n  '+val('f_dealnotes')+'\n\n':''}Please let me know if these terms work and we'll get the contract over.
+
+Talk soon,
+Darrian Douglas
+Incoming Executive Director
+Jazz Forum Arts`;
+}
+function dealTermsText(c){
+  const g=money(c.guarantee), p=Math.round(c.artistPct*100), b=money(c.breakPoint);
+  if(c.dealType==='flat') return `Flat guarantee of ${g} for the engagement.`;
+  if(c.dealType==='vs')   return `${g} guarantee versus ${p}% of gross box office, whichever is greater (projected ${money(c.artistPayment)} at ${Math.round(c.attPct*100)}% attendance).`;
+  if(c.dealType==='door') return `${p}% of box office (projected ${money(c.artistPayment)} at ${Math.round(c.attPct*100)}% attendance).`;
+  if(c.dealType==='plus') return `${g} guarantee plus ${p}% of box office over a ${b} break point (projected ${money(c.artistPayment)}).`;
+  return '';
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function init(){
+  renderDynamic(); renderBackline(); syncDayBoxes(); updateDealUI(); syncToggles();
+  DEFAULTS = JSON.parse(JSON.stringify(gatherState()));
+  const cur=loadLS(LS_CURRENT,null);
+  if(cur){ suppressDirty=true; applyState(cur); suppressDirty=false; $('#offerStatus').textContent = currentOfferId?'restored':'(not saved)'; }
+  else recalcAll();
+  renderLibrary();
+}
+init();
+</script>
+</body>
+</html>
